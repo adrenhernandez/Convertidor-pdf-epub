@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convertidor PDF - ePub</title>
+<meta name="description" content="Convierte libros PDF a EPUB en tu navegador, con sus gráficos, notas al pie, sangrías, negritas y cursivas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a20);--ink:light-dark(#111b1f,#eaf4f7);--cy:light-dark(#19b5e0,#0d5f78);--cyi:light-dark(#06222b,#eaf9ff);--mg:light-dark(#d4006e,#ff5cab);--mgi:light-dark(#fff,#2a0014);--ln:light-dark(#b9c8cd,#36505a);--pn:light-dark(#eef7fa,#122730)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,4vw,52px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+h1{font-weight:800;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance}h2{font-weight:800;font-size:26px;line-height:1.1;margin:0 0 8px}p{margin:0 0 12px;max-width:66ch}
+button,.b,select,input[type=text]{font:inherit;min-height:44px;border-radius:4px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);padding:8px 14px}
+button,.b{font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}button:disabled{opacity:.4;cursor:default}
+.go{background:var(--mg);border-color:var(--mg);color:var(--mgi);font-size:18px;min-height:54px;padding:10px 24px}
+input[type=text],select{width:100%}:focus-visible,.vh:focus-visible+*{outline:3px solid var(--mg);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;opacity:0}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--cy);color:var(--cyi)}.top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:32px;align-items:center}
+.top svg{width:100%;height:auto;display:block}#msg{font-weight:600;min-height:24px;margin:14px 0 0}#bar{height:10px;background:var(--bg);margin-top:12px;max-width:420px}#bar i{display:block;height:100%;width:0;background:var(--mg)}
+.top.drag{outline:4px dashed var(--mg);outline-offset:-10px}
+@media(max-width:680px){.top .in{grid-template-columns:minmax(0,1fr);gap:18px}.top svg{max-height:210px}}
+</style>
+<header class="band top" id="top"><div class="in"><div><h1>PDF a EPUB, con todos sus gráficos</h1><p>Conserva dibujos, diagramas, tablas, notas al pie, sangrías, negritas y cursivas. El libro se procesa en tu dispositivo y no se sube a ninguna parte.</p>
+<div class="row"><input class="vh" type="file" id="pdf" accept="application/pdf,.pdf"><label class="b go" for="pdf" id="pick">Elegir PDF</label></div><div id="bar" hidden><i></i></div><p id="msg" role="status"></p></div>
+<svg viewBox="0 0 520 330" id="art" aria-hidden="true"><g fill="none" stroke="#06222b" stroke-width="1.5"><path d="M30 8v18M8 30h18M262 8v18M284 30h-18M30 322v-18M8 300h18M262 322v-18M284 300h-18"/></g><rect x="34" y="34" width="224" height="262" fill="#fff"/><g fill="#111b1f"><rect x="54" y="52" width="110" height="11"/><rect x="66" y="76" width="172" height="5"/><rect x="54" y="87" width="184" height="5"/><rect x="54" y="98" width="140" height="5"/><rect x="66" y="214" width="172" height="5"/><rect x="54" y="225" width="184" height="5"/><rect x="54" y="236" width="96" height="5"/><rect x="54" y="258" width="60" height="1.5"/><rect x="54" y="267" width="150" height="4"/><rect x="54" y="276" width="110" height="4"/></g><rect x="52" y="112" width="188" height="90" fill="none" stroke="#d4006e" stroke-width="3"/><g id="dg"><g fill="none" stroke="#111b1f" stroke-width="2.5"><circle cx="86" cy="156" r="20"/><rect x="128" y="138" width="40" height="36"/><path d="M106 156h20m-6-5 6 5-6 5M168 156h20m-6-5 6 5-6 5M208 136l20 20-20 20-20-20zM208 178v14H86v-14m-5 6 5-6 5 6"/></g></g><path d="M284 165h48m-14-12 14 12-14 12" fill="none" stroke="#fff" stroke-width="6"/><rect x="352" y="22" width="150" height="288" rx="22" fill="#111b1f"/><rect x="361" y="32" width="132" height="268" rx="13" fill="#fff4dd"/><g fill="#4a3420"><rect x="374" y="54" width="70" height="8"/><rect x="382" y="74" width="98" height="4"/><rect x="374" y="83" width="106" height="4"/><rect x="374" y="92" width="80" height="4"/><rect x="382" y="198" width="98" height="4"/><rect x="374" y="207" width="106" height="4"/><rect x="374" y="216" width="62" height="4"/></g><rect x="371" y="106" width="112" height="78" fill="#fff"/><use href="#dg" transform="translate(345 53) scale(.56)"/><circle cx="441" cy="215" r="6" fill="#d4006e"/><rect x="371" y="238" width="112" height="46" rx="6" fill="#d4006e"/><g fill="#fff"><rect x="380" y="249" width="88" height="4"/><rect x="380" y="259" width="94" height="4"/><rect x="380" y="269" width="52" height="4"/></g></svg></div></header>
+<main id="main" hidden>
+<style>
+.rev{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px}#pg{position:relative;background:var(--pn);border:1px solid var(--ln);line-height:0;user-select:none;-webkit-user-select:none}#pg canvas{width:100%;height:auto;display:block}
+#pg.draw{touch-action:none;cursor:crosshair}.rg{position:absolute;border:2.5px solid #d4006e;background:#d4006e14;cursor:pointer;padding:0;min-height:0;border-radius:0;display:block}.rg.sel{background:#d4006e30;border-style:dashed}.hd{position:absolute;width:32px;height:32px;margin:-16px;touch-action:none;display:grid;place-items:center;cursor:move}.hd::after{content:"";width:16px;height:16px;background:#d4006e;border:2px solid #fff;border-radius:50%}
+#pn{flex:1 1 90px;text-align:center;font-weight:600}.tools{margin:10px 0}.tools button{flex:1 1 auto}.on{background:var(--mg)!important;border-color:var(--mg)!important;color:var(--mgi)!important}
+#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:620px;overflow:auto;padding:3px}#gal button{padding:6px;height:104px;flex-direction:column;gap:2px;border:1px solid var(--ln);background:#fff;color:#111b1f;font-size:13px}#gal img{max-width:100%;height:68px;object-fit:contain}
+@media(max-width:760px){.rev{grid-template-columns:minmax(0,1fr)}#gal{display:flex;max-height:none;overflow-x:auto}#gal button{flex:0 0 120px}}
+</style>
+<section class="band"><div class="in"><h2>Revisa los gráficos</h2><p id="sum"></p><div class="rev"><div><div class="row"><button id="pv0" aria-label="Página anterior">‹</button><span id="pn"></span><button id="nx" aria-label="Página siguiente">›</button></div>
+<div class="row tools"><button id="dr">Dibujar recuadro</button><button id="de" disabled>Quitar recuadro</button><button id="wh">Página entera</button><button id="om">Omitir página</button></div><p id="tip" style="font-size:14px">Cada recuadro magenta entra completo como imagen. Tócalo para ajustarlo o quitarlo.</p><div id="pg"></div></div>
+<div><h2 id="gt">Gráficos</h2><div id="gal"></div></div></div></div></section>
+<style>
+.meta{background:var(--pn)}.meta .in{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:28px}#cov{width:100%;aspect-ratio:2/3;object-fit:cover;background:#fff;border:1px solid var(--ln);display:block;margin-bottom:8px}.meta label.f{display:block;margin-bottom:12px;font-weight:600}.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0}.ck input{width:22px;height:22px;accent-color:var(--mg);flex:none;margin:1px 0}#chs{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}#chs li{display:flex;gap:6px;margin:0 0 6px;padding:3px}#chs button{flex:none;width:44px;padding:0}
+@media(max-width:900px){.meta .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.meta .in>:last-child{grid-column:1/-1}}@media(max-width:430px){.meta .in{grid-template-columns:minmax(0,1fr)}#cov{width:130px}}
+</style>
+<section class="band meta"><div class="in"><div><h2>Portada</h2><img id="cov" alt="Portada del libro"><div class="row"><input class="vh" type="file" id="cf" accept="image/*"><label class="b" for="cf">Subir</label><button id="cp">Página 1</button><button id="cg">Crear</button></div></div>
+<div><h2>Datos</h2><label class="f">Título<input type="text" id="ti" autocomplete="off"></label><label class="f">Autor<input type="text" id="au" autocomplete="off"></label><label class="f">Idioma<select id="la"><option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option><option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option></select></label>
+<label class="ck"><input type="checkbox" id="oh" checked>Quitar encabezados y números de página</label></div>
+<div><h2>Capítulos</h2><p style="font-size:14px">Cambia los nombres, o une un capítulo con el anterior usando la ×.</p><ul id="chs"></ul></div></div></section>
+<style>#pv{height:min(70vh,640px);overflow:auto;border:1px solid var(--ln);max-width:720px;margin-inline:auto}.pb{max-width:720px;margin:0 auto 10px;flex-wrap:nowrap}.pb select{flex:1}#th{flex:none}#th button{width:44px;padding:0}.save{background:var(--cy);color:var(--cyi);text-align:center}.save p{margin:14px auto 0}#nt{position:sticky;bottom:0;background:#d4006e;color:#fff;padding:12px 44px 12px 16px;font:16px/1.45 Georgia,serif}#nt button{position:absolute;right:4px;top:4px;background:none;border:0;color:#fff}</style>
+<section class="band"><div class="in"><h2 style="max-width:720px;margin-inline:auto">Vista previa</h2><div class="row pb"><select id="pc" aria-label="Capítulo"></select><div class="row" id="th" style="flex-wrap:nowrap"></div></div><div id="pv" tabindex="0"><div id="ph"></div><div id="nt" hidden><span></span><button aria-label="Cerrar nota">×</button></div></div></div></section>
+<section class="band save"><button class="go" id="dl">Descargar EPUB</button><p id="dm" role="status">En el iPhone queda en Archivos, en la carpeta Descargas. Tócalo ahí para abrirlo con Books.</p></section>
+</main>
+<script src="pdf.min.js"></script><script src="jszip.min.js"></script><script src="conv.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), S = {doc: null, res: null, i: 0, sel: null, draw: false, cover: null, skip: new Set, names: new Map, cut: new Set, urls: new Map, seq: 0, file: ''};
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
+const say = t => { $('msg').textContent = t; }, prog = v => { $('bar').hidden = v == null; $('bar').firstChild.style.width = (v || 0) * 100 + '%'; };
+const cols = [['#ffffff', '#111111', 'Blanco'], ['#f4e7cd', '#4a3420', 'Sepia'], ['#101010', '#cfcfcf', 'Noche']]; let theme = 1;
+const sh = $('ph').attachShadow({mode: 'open'});
+$('th').innerHTML = cols.map((c, i) => `<button id="t${i}" aria-label="${c[2]}" style="background:${c[0]};color:${c[1]}">Aa</button>`).join('');
+cols.forEach((c, i) => $('t' + i).onclick = () => { theme = i; preview(); });
+
+async function open(f) {
+  if (!f) return; $('main').hidden = true; $('pdf').disabled = true; prog(0); say('Abriendo el libro…');
+  try {
+    if (!window.pdfjsLib || !window.JSZip) throw new Error('lib');
+    S.doc?.pdf.destroy(); S.urls.forEach(u => URL.revokeObjectURL(u)); Object.assign(S, {urls: new Map, skip: new Set, names: new Map, cut: new Set, sel: null, draw: false, i: 0, file: f.name || 'libro.pdf'});
+    S.doc = await Conv.load(f, (i, n) => { prog(i / n); say(`Analizando página ${i + 1} de ${n}`); });
+    const d = S.doc, bad = /^(untitled|microsoft word|sin t[ií]tulo|.*\.(docx?|indd|pdf|qxd))/i;
+    $('ti').value = d.title && !bad.test(d.title) ? d.title : S.file.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' '); $('au').value = d.author;
+    $('la').value = lang(d); S.i = Math.max(0, d.pages.findIndex((p, i) => p.regs.length && !p.scan && !d.covers.has(i)));
+    await coverPage(); rebuild(); $('main').hidden = false; await showPage(); gallery();
+    const n = d.pages.reduce((a, p, i) => a + (d.covers.has(i) ? 0 : p.regs.length), 0), sc = d.pages.filter((p, i) => !d.covers.has(i) && ( p.noText || p.scan)).length;
+    $('sum').textContent = `Encontré ${n} ${n === 1 ? 'gráfico' : 'gráficos'} y ${S.res.notes.length} ${S.res.notes.length === 1 ? 'nota' : 'notas'} al pie en ${d.pages.length} páginas.` + (sc ? ` ${sc} ${sc === 1 ? 'página no tiene' : 'páginas no tienen'} texto (son fotos o escaneos), así que ${sc === 1 ? 'entra' : 'entran'} como imagen.` : '');
+    say('Listo. Revisa abajo y descarga.'); $('main').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+  } catch (e) { console.error(e); say(e.name === 'PasswordException' ? 'Este PDF tiene contraseña. Quítasela primero y vuelve a intentarlo.' : e.message === 'lib' ? 'No cargaron los componentes de la página. Recárgala e inténtalo otra vez.' : 'No pude leer este archivo. Comprueba que sea un PDF y que abra bien en otra app.'); }
+  prog(null); $('pdf').disabled = false; $('pdf').value = '';
+}
+$('pdf').onchange = e => open(e.target.files[0]);
+for (const t of ['dragover', 'dragleave', 'drop']) $('top').addEventListener(t, e => { e.preventDefault(); $('top').classList.toggle('drag', t === 'dragover'); if (t === 'drop' && !$('pdf').disabled) open(e.dataTransfer.files[0]); });
+function lang(d) { const t = ' ' + d.pages.slice(0, 60).flatMap(p => p.segs.map(s => s.runs.map(r => r.t).join(''))).join(' ').toLowerCase() + ' ', W = {es: 'el los las una del por con para que', en: 'the and of to that is with for was', pt: 'uma não com para os dos em mais são', fr: 'les des une dans est pour que qui pas', it: 'il che di una per con sono gli della', de: 'der die und das nicht ist ein mit den'}; return Object.entries(W).map(([k, w]) => [k, w.split(' ').reduce((a, x) => a + t.split(` ${x} `).length - 1, 0)]).sort((a, b) => b[1] - a[1])[0][0]; }
+
+// --- resultado ---
+function rebuild() {
+  const sk = new Set(S.skip);
+  const r = S.res = Conv.build(S.doc, {head: $('oh').checked, skip: sk}); S.base = r.chapters;
+  // une los capítulos quitados con el anterior y aplica los nombres
+  const id = c => { const b = r.blocks[c.from]; return b ? b.page + '|' + c.t : c.t; }; r.chapters.forEach(c => c.id = id(c));
+  r.chapters = r.chapters.reduce((a, c) => { if (a.length && S.cut.has(c.id)) a[a.length - 1].to = c.to; else a.push({...c, t: S.names.get(c.id) || c.t}); return a; }, []);
+  const v = $('pc').value; $('pc').replaceChildren(...r.chapters.map((c, i) => new Option(c.t, i))); $('pc').value = r.chapters[v] ? v : 0;
+  $('chs').replaceChildren(...r.chapters.map((c, i) => { const l = document.createElement('li'), n = document.createElement('input'), x = document.createElement('button'); n.type = 'text'; n.value = c.t; n.id = 'ch' + i; n.setAttribute('aria-label', 'Nombre del capítulo ' + (i + 1)); n.onchange = () => { S.names.set(c.id, n.value.trim() || c.t); rebuild(); }; x.textContent = '×'; x.disabled = !i; x.setAttribute('aria-label', 'Unir con el capítulo anterior'); x.onclick = () => { S.cut.add(c.id); rebuild(); }; l.append(n, x); return l; }));
+  preview();
+}
+let tm; const later = () => { clearTimeout(tm); tm = setTimeout(() => { rebuild(); gallery(); }, 350); };
+$('oh').onchange = rebuild;
+async function url(pi, r, max) { const s = await Conv.shot(S.doc, pi, r, max); if (!S.urls.has(s)) S.urls.set(s, URL.createObjectURL(s.blob)); return S.urls.get(s); }
+let pseq = 0;
+async function preview() {
+  const my = ++pseq, c = S.res?.chapters[$('pc').value || 0], [bg, ink] = cols[theme]; if (!c) { sh.innerHTML = ''; return; } const L = [];
+  const h = Conv.html(S.res, c, (r, k, b) => { L.push([r, b]); return `<img data-n="${L.length - 1}" alt=""${k === 'cap' ? ` class="cap" style="width:${Math.min(8, r.w)}em"` : k ? ` class="${k}"` : ` style="width:${Math.max(12, b.w * 100)}%;min-height:30px"`}/>`; });
+  sh.innerHTML = `<style>${Conv.CSS.replace(/^body\{[^}]*\}/, '')} :host{display:block}.pp{background:${bg};color:${ink};padding:26px 7%;font:18px/1.55 Georgia,serif;min-height:640px}a{color:inherit}a.fn{padding:4px;color:#d4006e;font-weight:700}body.rag p,.rag p{text-align:left}</style><div class="pp${S.res.just ? '' : ' rag'}" lang="${$('la').value}">${h}</div>`;
+  $('pv').scrollTop = 0; $('nt').hidden = true;
+  const pg = new Map; S.res.blocks.forEach(b => { if (b.r) pg.set(b.r, b.page); b.runs?.forEach(q => q.img && pg.set(q.img, b.page)); }); S.res.notes.forEach(n => n.runs.forEach(q => q.img && pg.set(q.img, n.page)));
+  for (const [i, [r]] of L.entries()) { if (my !== pseq) return; try { const u = await url(pg.get(r), r, 900); if (my === pseq) sh.querySelector(`[data-n="${i}"]`).src = u; } catch (e) { console.warn(e); } }
+}
+$('pc').onchange = preview; $('la').onchange = preview;
+sh.addEventListener('click', e => { const a = e.target.closest?.('a'); if (!a) return; e.preventDefault(); const go = a.getAttribute('href').match(/^c(\d+)\.xhtml$/); if (go) { $('pc').value = go[1] - 1; preview(); return; } const t = sh.querySelector(a.getAttribute('href')); if (a.classList.contains('fn') && t) { $('nt').firstChild.textContent = t.textContent; $('nt').hidden = false; } else t?.scrollIntoView({block: 'center'}); });
+$('nt').lastChild.onclick = () => $('nt').hidden = true;
+
+// --- revisión de páginas ---
+let sq = 0;
+async function showPage() {
+  const my = ++sq, d = S.doc, p = d.pages[S.i]; S.sel = null; S.draw = false; const pg = await d.pdf.getPage(S.i + 1), v = await Conv.draw(pg, Math.min(2, 1100 / p.W), false); if (my !== sq) return;
+  $('pg').replaceChildren(v.c); boxes();
+}
+function boxes() {
+  const p = S.doc.pages[S.i], pg = $('pg'); pg.querySelectorAll('.rg,.hd').forEach(e => e.remove());
+  const place = (e, r) => Object.assign(e.style, {left: r.x / p.W * 100 + '%', top: r.y / p.H * 100 + '%', width: (r.x2 - r.x) / p.W * 100 + '%', height: (r.y2 - r.y) / p.H * 100 + '%'});
+  const L = p.whole ? [{x: 0, y: 0, x2: p.W, y2: p.H}] : p.regs;
+  L.forEach((r, i) => { const b = document.createElement('button'); b.className = 'rg' + (r === S.sel ? ' sel' : ''); b.setAttribute('aria-label', 'Gráfico ' + (i + 1)); place(b, r); if (p.whole) b.style.pointerEvents = 'none'; b.onclick = () => { if (S.draw) return; S.sel = S.sel === r ? null : r; boxes(); }; pg.append(b);
+    if (r === S.sel) for (const [kx, ky] of [['x', 'y'], ['x2', 'y'], ['x', 'y2'], ['x2', 'y2']]) { const h = document.createElement('span'), pos = () => { h.style.left = r[kx] / p.W * 100 + '%'; h.style.top = r[ky] / p.H * 100 + '%'; }; h.className = 'hd'; pos();
+      h.onpointerdown = e => { e.preventDefault(); h.setPointerCapture(e.pointerId); h.onpointermove = m => { const [x, y] = at(m); r[kx] = kx === 'x' ? Math.min(x, r.x2 - 8) : Math.max(x, r.x + 8); r[ky] = ky === 'y' ? Math.min(y, r.y2 - 8) : Math.max(y, r.y + 8); pos(); place(b, r); }; h.onpointerup = h.onpointercancel = () => { h.onpointermove = null; boxes(); later(); }; }; pg.append(h); } });
+  pg.classList.toggle('draw', S.draw); pg.style.opacity = S.skip.has(S.i) ? .35 : 1;
+  $('pn').textContent = `Página ${S.i + 1} de ${S.doc.pages.length}`; $('pv0').disabled = !S.i; $('nx').disabled = S.i >= S.doc.pages.length - 1; $('de').disabled = !S.sel;
+  $('dr').classList.toggle('on', S.draw); $('wh').classList.toggle('on', !!p.whole); $('om').classList.toggle('on', S.skip.has(S.i)); const cv = S.doc.covers.has(S.i); ['dr', 'wh', 'om'].forEach(b => $(b).disabled = cv);
+  $('tip').textContent = S.doc.covers.has(S.i) ? 'Esta página es la portada. Va solo al principio del libro, no se repite.' : S.draw ? 'Arrastra sobre la página para encerrar el gráfico.' : S.sel ? 'Arrastra las esquinas para ajustar el recorte.' : 'Cada recuadro magenta entra completo como imagen. Tócalo para ajustarlo o quitarlo.';
+}
+const at = e => { const p = S.doc.pages[S.i], b = $('pg').querySelector('canvas').getBoundingClientRect(); return [Math.max(0, Math.min(p.W, (e.clientX - b.left) / b.width * p.W)), Math.max(0, Math.min(p.H, (e.clientY - b.top) / b.height * p.H))]; };
+$('pg').addEventListener('pointerdown', e => { if (!S.draw) return; e.preventDefault(); const p = S.doc.pages[S.i], [x, y] = at(e), g = document.createElement('div'); g.className = 'rg sel'; $('pg').append(g); $('pg').setPointerCapture(e.pointerId); let r = null;
+  const mv = m => { const [a, b] = at(m); r = {x: Math.min(x, a), y: Math.min(y, b), x2: Math.max(x, a), y2: Math.max(y, b), k: 'img'}; Object.assign(g.style, {left: r.x / p.W * 100 + '%', top: r.y / p.H * 100 + '%', width: (r.x2 - r.x) / p.W * 100 + '%', height: (r.y2 - r.y) / p.H * 100 + '%'}); };
+  const up = () => { $('pg').removeEventListener('pointermove', mv); $('pg').removeEventListener('pointerup', up); $('pg').removeEventListener('pointercancel', up); g.remove(); if (r && r.x2 - r.x > 8 && r.y2 - r.y > 8) { p.regs.push(r); S.sel = r; S.draw = false; later(); } boxes(); };
+  $('pg').addEventListener('pointermove', mv); $('pg').addEventListener('pointerup', up); $('pg').addEventListener('pointercancel', up); });
+$('dr').onclick = () => { S.draw = !S.draw; S.sel = null; S.doc.pages[S.i].whole = false; boxes(); };
+$('de').onclick = () => { const p = S.doc.pages[S.i]; p.regs = p.regs.filter(r => r !== S.sel); S.sel = null; boxes(); later(); };
+$('wh').onclick = () => { const p = S.doc.pages[S.i]; p.whole = !p.whole; S.sel = null; boxes(); later(); };
+$('om').onclick = () => { S.skip.has(S.i) ? S.skip.delete(S.i) : S.skip.add(S.i); boxes(); later(); };
+$('pv0').onclick = () => { S.i--; showPage(); }; $('nx').onclick = () => { S.i++; showPage(); };
+let gs = 0;
+async function gallery() {
+  const my = ++gs, L = []; S.doc.pages.forEach((p, i) => { if (S.skip.has(i) || S.doc.covers.has(i)) return; (p.whole ? [{x: 0, y: 0, x2: p.W, y2: p.H, k: 'img'}] : p.regs).forEach(r => L.push([i, r])); });
+  $('gt').textContent = L.length ? `Gráficos (${L.length})` : 'Sin gráficos detectados';
+  const im = []; $('gal').replaceChildren(...L.slice(0, 400).map(([i]) => { const b = document.createElement('button'), m = new Image; m.alt = ''; im.push(m); b.append(m, 'Página ' + (i + 1)); b.onclick = async () => { S.i = i; await showPage(); $('pg').scrollIntoView({block: 'center'}); }; return b; }));
+  for (let k = 0; k < im.length; k++) { if (my !== gs) return; try { im[k].src = await url(L[k][0], L[k][1], 260); } catch {} await new Promise(r => setTimeout(r)); }
+}
+
+// --- portada ---
+const setCover = c => new Promise(ok => c.toBlob(b => { S.cover = b; $('cov').src = URL.createObjectURL(b); ok(); }, 'image/jpeg', .9));
+async function coverPage() { const p = S.doc.pages[0], v = await Conv.draw(await S.doc.pdf.getPage(1), Math.min(3, 1200 / p.W), false); await setCover(v.c); }
+$('cp').onclick = coverPage;
+$('cf').onchange = e => { const f = e.target.files[0]; if (!f) return; const i = new Image; i.onload = () => { const s = Math.min(1, 1600 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = i.width * s; c.height = i.height * s; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); setCover(c); URL.revokeObjectURL(i.src); }; i.onerror = () => { $('dm').textContent = 'No pude abrir esa imagen. Prueba con un JPG o PNG.'; }; i.src = URL.createObjectURL(f); e.target.value = ''; };
+$('cg').onclick = () => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1000; c.height = 1500; x.fillStyle = '#19b5e0'; x.fillRect(0, 0, 1000, 1500); x.fillStyle = '#d4006e'; x.fillRect(0, 1120, 1000, 380); x.fillStyle = '#06222b';
+  const wrap = (t, z, w) => { x.font = `800 ${z}px Archivo,Arial,sans-serif`; const L = []; let l = ''; for (const q of t.split(/\s+/)) { if (x.measureText(l + ' ' + q).width > w && l) { L.push(l); l = q; } else l = l ? l + ' ' + q : q; } L.push(l); return L; };
+  let z = 130, L = wrap($('ti').value || 'Sin título', z, 840); while (z > 50 && (L.length * z * 1.05 > 900 || L.some(l => x.measureText(l).width > 860))) L = wrap($('ti').value, z -= 8, 840); L.forEach((l, i) => x.fillText(l, 80, 100 + z + i * z * 1.05)); x.fillStyle = '#fff'; x.font = '600 56px Archivo,Arial,sans-serif'; x.fillText($('au').value, 80, 1330, 840); setCover(c); };
+
+// --- descarga ---
+$('dl').onclick = async () => {
+  $('dl').disabled = true; const say2 = t => $('dm').textContent = t;
+  try {
+    clearTimeout(tm); rebuild(); const title = $('ti').value.trim() || 'Libro';
+    const b = await Conv.epub(S.doc, S.res, {title, author: $('au').value.trim(), lang: $('la').value, cover: S.cover}, (i, n) => say2(`Preparando gráfico ${i + 1} de ${n}`)); 
+    const a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = (title.replace(/[^\p{L}\p{N} ._-]+/gu, '').trim().slice(0, 80) || 'Libro') + '.epub'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    say2('Listo. Busca el archivo en tus descargas y ábrelo con Books.');
+  } catch (e) { console.error(e); say2('No se guardó el archivo. Si el libro es muy pesado, prueba desde un computador.'); } finally { $('dl').disabled = false; }
+};
+}
+</script></body></html>
