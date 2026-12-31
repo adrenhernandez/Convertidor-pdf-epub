@@ -570,6 +570,32 @@ const Conv = (() => {
     return st.map((s, k) => ({t: s.t.slice(0, 160), from: s.i, to: st[k + 1]?.i ?? bl.length})).filter(c => c.to > c.from);
   }
 
+  // ---------- muestra: tres páginas variadas para la vista previa ----------
+  const NAMES = {titulo: 'título', subtitulo: 'subtítulo', parrafo: 'párrafos', sangria: 'sangrías', nota: 'nota al pie', negrita: 'negrita', cursiva: 'cursiva', grafico: 'gráfico', tabla: 'tabla', formula: 'fórmula', capital: 'letra capital', cita: 'cita', lista: 'lista', subrayado: 'subrayado', tachado: 'tachado', recuadro: 'recuadro', centrado: 'texto centrado', codigo: 'código', pie: 'pie de figura'};
+  const WT = {titulo: 3, subtitulo: 3, sangria: 2, nota: 4, negrita: 2.5, cursiva: 2.5, capital: 3, cita: 2, lista: 2, tabla: 2.5, grafico: 2, parrafo: 1};
+  function samples(doc, res, skip) {
+    const P = new Map, top = Math.min(9, ...res.blocks.filter(b => b.k === 'h').map(b => b.lv || 2));
+    res.blocks.forEach((b, i) => {
+      if (skip?.has(b.page) || doc.covers.has(b.page)) return;
+      const p = P.get(b.page) || P.set(b.page, {page: b.page, from: i, to: i + 1, n: 0, f: new Set, toc: 0, whole: false}).get(b.page); p.to = i + 1; const f = p.f, on = (c, k) => c && f.add(k);
+      if (b.whole || (b.k === 'fig' && doc.pages[b.page].noText)) p.whole = true;
+      const t = (b.runs || []).reduce((a, r) => a + r.t.length, 0); if (b.toc) p.toc++;
+      if (b.k === 'fig') { f.add({tab: 'tabla', eq: 'formula'}[b.kind] || 'grafico'); on(b.cap, 'pie'); return; }
+      if (b.k === 'h') { f.add((b.lv || 2) === top ? 'titulo' : 'subtitulo'); return; }
+      p.n += t; on(t > 120, 'parrafo'); on(b.ind > 0.5, 'sangria'); on(b.q > 2 && !b.li, 'cita'); on(b.li, 'lista'); on(b.center, 'centrado'); on(b.bx, 'recuadro'); on(b.mono, 'codigo');
+      for (const q of b.runs) { if (q.t.trim().length < 2 && !q.dc && !q.img && !q.ref) continue; on(q.b, 'negrita'); on(q.i, 'cursiva'); on(q.u, 'subrayado'); on(q.st, 'tachado'); on(q.dc || q.z > 1.6 || q.img?.k === 'cap', 'capital'); }
+    });
+    for (const n of res.notes) for (const p of P.values()) if (n.at >= p.from && n.at < p.to) p.f.add('nota');
+    let L = [...P.values()].filter(p => !p.whole && p.toc < 3 && p.n + p.f.size > 0); if (!L.length) L = [...P.values()];
+    const max = Math.max(1, ...L.map(p => p.n)), out = [], seen = new Set, val = p => [...p.f].reduce((a, k) => a + (WT[k] || 1.5) * (seen.has(k) ? 0.35 : 1), 0) + 3 * Math.min(1, p.n / max);
+    const take = (kind, C) => { const c = C.filter(p => !out.some(o => o.page === p.page)).sort((a, b) => val(b) - val(a) || b.n - a.n)[0]; if (!c) return; c.f.forEach(k => seen.add(k)); out.push({kind, page: c.page, from: c.from, to: c.to, has: Object.keys(NAMES).filter(k => c.f.has(k)).map(k => NAMES[k])}); };
+    take('Texto', L.filter(p => p.n >= max * 0.7));                       // 1: de las que más texto tienen, la más variada
+    const G = L.filter(p => ['grafico', 'tabla', 'formula'].some(k => p.f.has(k))), g2 = G.filter(p => p.f.has('grafico'));
+    const free = C => C.some(p => !out.some(o => o.page === p.page)); if (free(g2) || free(G)) take('Gráficos', free(g2) ? g2 : G); else take('Texto', L); // 2: con gráfico, si hay
+    take('Variada', L);                                                     // 3: la que más elementos nuevos aporta
+    return out;
+  }
+
   // ---------- imágenes ----------
   async function shot(doc, pi, r, max = 1800) {
     const key = [pi, r.x.toFixed(1), r.y.toFixed(1), r.x2.toFixed(1), r.y2.toFixed(1), max].join(); if (doc.cache.has(key)) return doc.cache.get(key);
@@ -618,5 +644,5 @@ const Conv = (() => {
     z.file('OEBPS/book.opf', `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="${L}"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">${id}</dc:identifier><dc:title>${TT}</dc:title>${m.author ? `<dc:creator>${esc(m.author)}</dc:creator>` : ''}<dc:language>${L}</dc:language><meta property="dcterms:modified">${new Date().toISOString().slice(0, 19)}Z</meta>${m.cover ? '<meta name="cover" content="cvi"/>' : ''}</metadata><manifest><item id="nav" href="text/nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="css" href="style.css" media-type="text/css"/>${cov}${man.join('')}</manifest><spine toc="ncx">${csp}${ch.map((c, i) => `<itemref idref="${nm(i)}"/>`).join('')}</spine></package>`);
     return z.generateAsync({type: 'blob', mimeType: 'application/epub+zip', compression: 'DEFLATE'});
   }
-  return {load, build, shot, html, epub, draw, esc, CSS};
+  return {load, build, samples, shot, html, epub, draw, esc, CSS};
 })();

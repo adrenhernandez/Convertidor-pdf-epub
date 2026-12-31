@@ -13,7 +13,7 @@ Página web que convierte libros PDF a EPUB. Todo ocurre en el navegador: no hay
 
 | Archivo | Qué hace |
 |---|---|
-| `index.html` | La página: botones, revisión de gráficos, vista previa |
+| `index.html` | La página: inicio, pantalla del libro y pop ups (portada, gráficos, capítulos, vista previa) |
 | `conv.js` | El motor de conversión |
 | `pdf.min.js`, `pdf.worker.min.js` | pdf.js 3.11.174 (Apache 2.0) |
 | `jszip.min.js` | JSZip 3.10.2 (MIT) |
