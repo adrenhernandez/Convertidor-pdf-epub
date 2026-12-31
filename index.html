@@ -1,52 +1,60 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#19b5e0">
 <title>Convertidor PDF - ePub</title>
 <meta name="description" content="Convierte libros PDF a EPUB en tu navegador, con sus gráficos, notas al pie, sangrías, negritas y cursivas.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a20);--ink:light-dark(#111b1f,#eaf4f7);--cy:light-dark(#19b5e0,#0d5f78);--cyi:light-dark(#06222b,#eaf9ff);--mg:light-dark(#d4006e,#ff5cab);--mgi:light-dark(#fff,#2a0014);--ln:light-dark(#b9c8cd,#36505a);--pn:light-dark(#eef7fa,#122730)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Un solo color de fondo en todo el sitio. Para cambiarlo, edita --bg (y theme-color arriba). */
+:root{color-scheme:light;--bg:#19b5e0;--ink:#06222b;--paper:#fff;--mark:#d4006e}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
-.band{padding:clamp(26px,4vw,52px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
-h1{font-weight:800;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance}h2{font-weight:800;font-size:26px;line-height:1.1;margin:0 0 8px}p{margin:0 0 12px;max-width:66ch}
-button,.b,select,input[type=text]{font:inherit;min-height:44px;border-radius:4px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);padding:8px 14px}
-button,.b{font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}button:disabled{opacity:.4;cursor:default}
-.go{background:var(--mg);border-color:var(--mg);color:var(--mgi);font-size:18px;min-height:54px;padding:10px 24px}
-input[type=text],select{width:100%}:focus-visible,.vh:focus-visible+*{outline:3px solid var(--mg);outline-offset:2px}
-.vh{position:absolute;width:1px;height:1px;opacity:0}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Archivo,Helvetica,Arial,sans-serif;text-align:center;overflow-x:clip}
+.band{padding:clamp(28px,5vw,64px) max(20px,env(safe-area-inset-right)) clamp(28px,5vw,64px) max(20px,env(safe-area-inset-left))}.in{max-width:1100px;margin:auto}
+h1,h2{font-weight:800;line-height:1.05;margin:0}h2{font-size:clamp(28px,4.4vw,44px);margin-bottom:12px}p{margin:0 auto 14px;max-width:60ch;text-wrap:balance}
+button,.b,select,input[type=text]{font:inherit;text-align:center;min-height:48px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:8px 16px}
+select{text-align-last:center}button,.b{font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}button:disabled{opacity:.35;cursor:default}
+.go{background:var(--ink);color:#fff;font-weight:800;font-size:clamp(26px,3.6vw,40px);min-height:clamp(88px,9vw,116px);padding:16px clamp(36px,5.4vw,72px);border-radius:22px;white-space:nowrap}
+@media(hover:hover){.go:hover:not(:disabled){background:#0d3a48}}
+input[type=text],select{width:100%}:focus-visible,.vh:focus-visible+*{outline:4px solid #fff;outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;opacity:0}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-.top{background:var(--cy);color:var(--cyi)}.top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:32px;align-items:center}
-.top svg{width:100%;height:auto;display:block}#msg{font-weight:600;min-height:24px;margin:14px 0 0}#bar{height:10px;background:var(--bg);margin-top:12px;max-width:420px}#bar i{display:block;height:100%;width:0;background:var(--mg)}
-.top.drag{outline:4px dashed var(--mg);outline-offset:-10px}
-@media(max-width:680px){.top .in{grid-template-columns:minmax(0,1fr);gap:18px}.top svg{max-height:210px}}
+/* Portada: el botón queda siempre en el centro exacto de la pantalla */
+.top{height:100vh;height:100svh;min-height:340px;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);justify-items:center;padding:0 20px}
+h1{align-self:end;font-size:min(14.5vw,19svh,170px);letter-spacing:-.03em;white-space:nowrap;padding-bottom:clamp(14px,4svh,44px)}
+.hint{display:none}
+.foot{align-self:stretch;width:100%;display:flex;flex-direction:column;align-items:center;padding:clamp(10px,2.4svh,24px) 0 max(16px,env(safe-area-inset-bottom))}
+#msg{font-weight:600;margin:0 auto;min-height:24px;flex:none}#bar{flex:none;height:12px;width:min(320px,80%);border:2px solid var(--ink);border-radius:9px;overflow:hidden;margin:4px 0 8px}#bar i{display:block;height:100%;width:0;background:var(--ink)}
+.foot svg{flex:1 1 0;min-height:0;width:100%;max-width:620px;display:block}
+@media(orientation:landscape),(min-width:1000px){#top .zone{position:relative;border:4px dashed var(--ink);border-radius:32px;padding:clamp(36px,7svh,64px) clamp(36px,8vw,130px)}.hint{display:block;position:absolute;inset:auto 0 0;height:clamp(36px,7svh,64px);line-height:clamp(36px,7svh,64px);margin:0;max-width:none;font-weight:600;font-size:18px}.zone.drag{background:#ffffff59;border-style:solid}}
+@media(orientation:landscape) and (max-height:520px){.top .go{min-height:56px;font-size:22px;padding-block:8px}.hint{font-size:15px}h1{padding-bottom:10px}}
 </style>
-<header class="band top" id="top"><div class="in"><div><h1>PDF a EPUB, con todos sus gráficos</h1><p>Conserva dibujos, diagramas, tablas, notas al pie, sangrías, negritas y cursivas. El libro se procesa en tu dispositivo y no se sube a ninguna parte.</p>
-<div class="row"><input class="vh" type="file" id="pdf" accept="application/pdf,.pdf"><label class="b go" for="pdf" id="pick">Elegir PDF</label></div><div id="bar" hidden><i></i></div><p id="msg" role="status"></p></div>
-<svg viewBox="0 0 520 330" id="art" aria-hidden="true"><g fill="none" stroke="#06222b" stroke-width="1.5"><path d="M30 8v18M8 30h18M262 8v18M284 30h-18M30 322v-18M8 300h18M262 322v-18M284 300h-18"/></g><rect x="34" y="34" width="224" height="262" fill="#fff"/><g fill="#111b1f"><rect x="54" y="52" width="110" height="11"/><rect x="66" y="76" width="172" height="5"/><rect x="54" y="87" width="184" height="5"/><rect x="54" y="98" width="140" height="5"/><rect x="66" y="214" width="172" height="5"/><rect x="54" y="225" width="184" height="5"/><rect x="54" y="236" width="96" height="5"/><rect x="54" y="258" width="60" height="1.5"/><rect x="54" y="267" width="150" height="4"/><rect x="54" y="276" width="110" height="4"/></g><rect x="52" y="112" width="188" height="90" fill="none" stroke="#d4006e" stroke-width="3"/><g id="dg"><g fill="none" stroke="#111b1f" stroke-width="2.5"><circle cx="86" cy="156" r="20"/><rect x="128" y="138" width="40" height="36"/><path d="M106 156h20m-6-5 6 5-6 5M168 156h20m-6-5 6 5-6 5M208 136l20 20-20 20-20-20zM208 178v14H86v-14m-5 6 5-6 5 6"/></g></g><path d="M284 165h48m-14-12 14 12-14 12" fill="none" stroke="#fff" stroke-width="6"/><rect x="352" y="22" width="150" height="288" rx="22" fill="#111b1f"/><rect x="361" y="32" width="132" height="268" rx="13" fill="#fff4dd"/><g fill="#4a3420"><rect x="374" y="54" width="70" height="8"/><rect x="382" y="74" width="98" height="4"/><rect x="374" y="83" width="106" height="4"/><rect x="374" y="92" width="80" height="4"/><rect x="382" y="198" width="98" height="4"/><rect x="374" y="207" width="106" height="4"/><rect x="374" y="216" width="62" height="4"/></g><rect x="371" y="106" width="112" height="78" fill="#fff"/><use href="#dg" transform="translate(345 53) scale(.56)"/><circle cx="441" cy="215" r="6" fill="#d4006e"/><rect x="371" y="238" width="112" height="46" rx="6" fill="#d4006e"/><g fill="#fff"><rect x="380" y="249" width="88" height="4"/><rect x="380" y="259" width="94" height="4"/><rect x="380" y="269" width="52" height="4"/></g></svg></div></header>
+<header class="top" id="top"><h1>PDF a EPUB</h1>
+<div class="zone" id="zone"><input class="vh" type="file" id="pdf" accept="application/pdf,.pdf"><label class="b go" for="pdf" id="pick">Subir Archivo</label><p class="hint">o suelta tu PDF aquí</p></div>
+<div class="foot"><p id="msg" role="status"></p><div id="bar" hidden><i></i></div>
+<svg viewBox="0 0 520 330" id="art" aria-hidden="true"><g fill="none" stroke="#06222b" stroke-width="1.5"><path d="M30 8v18M8 30h18M262 8v18M284 30h-18M30 322v-18M8 300h18M262 322v-18M284 300h-18"/></g><rect x="34" y="34" width="224" height="262" fill="#fff"/><g fill="#111b1f"><rect x="54" y="52" width="110" height="11"/><rect x="66" y="76" width="172" height="5"/><rect x="54" y="87" width="184" height="5"/><rect x="54" y="98" width="140" height="5"/><rect x="66" y="214" width="172" height="5"/><rect x="54" y="225" width="184" height="5"/><rect x="54" y="236" width="96" height="5"/><rect x="54" y="258" width="60" height="1.5"/><rect x="54" y="267" width="150" height="4"/><rect x="54" y="276" width="110" height="4"/></g><rect x="52" y="112" width="188" height="90" fill="none" stroke="#d4006e" stroke-width="3"/><g id="dg"><g fill="none" stroke="#111b1f" stroke-width="2.5"><circle cx="86" cy="156" r="20"/><rect x="128" y="138" width="40" height="36"/><path d="M106 156h20m-6-5 6 5-6 5M168 156h20m-6-5 6 5-6 5M208 136l20 20-20 20-20-20zM208 178v14H86v-14m-5 6 5-6 5 6"/></g></g><path d="M284 165h48m-14-12 14 12-14 12" fill="none" stroke="#06222b" stroke-width="6"/><rect x="352" y="22" width="150" height="288" rx="22" fill="#111b1f"/><rect x="361" y="32" width="132" height="268" rx="13" fill="#fff4dd"/><g fill="#4a3420"><rect x="374" y="54" width="70" height="8"/><rect x="382" y="74" width="98" height="4"/><rect x="374" y="83" width="106" height="4"/><rect x="374" y="92" width="80" height="4"/><rect x="382" y="198" width="98" height="4"/><rect x="374" y="207" width="106" height="4"/><rect x="374" y="216" width="62" height="4"/></g><rect x="371" y="106" width="112" height="78" fill="#fff"/><use href="#dg" transform="translate(345 53) scale(.56)"/><circle cx="441" cy="215" r="6" fill="#d4006e"/><rect x="371" y="238" width="112" height="46" rx="6" fill="#d4006e"/><g fill="#fff"><rect x="380" y="249" width="88" height="4"/><rect x="380" y="259" width="94" height="4"/><rect x="380" y="269" width="52" height="4"/></g></svg></div></header>
 <main id="main" hidden>
 <style>
-.rev{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px}#pg{position:relative;background:var(--pn);border:1px solid var(--ln);line-height:0;user-select:none;-webkit-user-select:none}#pg canvas{width:100%;height:auto;display:block}
-#pg.draw{touch-action:none;cursor:crosshair}.rg{position:absolute;border:2.5px solid #d4006e;background:#d4006e14;cursor:pointer;padding:0;min-height:0;border-radius:0;display:block}.rg.sel{background:#d4006e30;border-style:dashed}.hd{position:absolute;width:32px;height:32px;margin:-16px;touch-action:none;display:grid;place-items:center;cursor:move}.hd::after{content:"";width:16px;height:16px;background:#d4006e;border:2px solid #fff;border-radius:50%}
-#pn{flex:1 1 90px;text-align:center;font-weight:600}.tools{margin:10px 0}.tools button{flex:1 1 auto}.on{background:var(--mg)!important;border-color:var(--mg)!important;color:var(--mgi)!important}
-#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:620px;overflow:auto;padding:3px}#gal button{padding:6px;height:104px;flex-direction:column;gap:2px;border:1px solid var(--ln);background:#fff;color:#111b1f;font-size:13px}#gal img{max-width:100%;height:68px;object-fit:contain}
-@media(max-width:760px){.rev{grid-template-columns:minmax(0,1fr)}#gal{display:flex;max-height:none;overflow-x:auto}#gal button{flex:0 0 120px}}
+#pg{position:relative;background:var(--paper);line-height:0;user-select:none;-webkit-user-select:none;max-width:620px;margin:0 auto;border-radius:6px;overflow:clip;overflow-clip-margin:20px}#pg canvas{width:100%;height:auto;display:block}
+#pg.draw{touch-action:none;cursor:crosshair}.rg{position:absolute;border:2.5px solid var(--mark);background:#d4006e14;cursor:pointer;padding:0;min-height:0;border-radius:0;display:block}.rg.sel{background:#d4006e30;border-style:dashed}.hd{position:absolute;width:32px;height:32px;margin:-16px;touch-action:none;display:grid;place-items:center;cursor:move}.hd::after{content:"";width:16px;height:16px;background:var(--mark);border:2px solid #fff;border-radius:50%}
+.nav{max-width:420px;margin:18px auto 0;flex-wrap:nowrap}.nav button{width:56px;padding:0;font-size:24px;flex:none}#pn{flex:1;font-weight:600}.tools{margin:14px auto;max-width:760px}.on{background:var(--ink)!important;color:#fff!important}
+#gt{margin-top:clamp(30px,5vw,56px)}#gal{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-height:470px;overflow:auto;padding:4px}#gal button{padding:8px;width:140px;height:124px;flex-direction:column;gap:4px;border:0;background:var(--paper);font-size:14px}#gal img{max-width:100%;height:82px;object-fit:contain}
+@media(max-width:699px){.tools{display:grid;grid-template-columns:1fr 1fr}#gal button{width:calc(50% - 6px)}}
 </style>
-<section class="band"><div class="in"><h2>Revisa los gráficos</h2><p id="sum"></p><div class="rev"><div><div class="row"><button id="pv0" aria-label="Página anterior">‹</button><span id="pn"></span><button id="nx" aria-label="Página siguiente">›</button></div>
-<div class="row tools"><button id="dr">Dibujar recuadro</button><button id="de" disabled>Quitar recuadro</button><button id="wh">Página entera</button><button id="om">Omitir página</button></div><p id="tip" style="font-size:14px">Cada recuadro magenta entra completo como imagen. Tócalo para ajustarlo o quitarlo.</p><div id="pg"></div></div>
-<div><h2 id="gt">Gráficos</h2><div id="gal"></div></div></div></div></section>
+<section class="band"><div class="in"><h2>Revisa los gráficos</h2><p id="sum"></p><div class="row nav"><button id="pv0" aria-label="Página anterior">‹</button><span id="pn"></span><button id="nx" aria-label="Página siguiente">›</button></div>
+<div class="row tools"><button id="dr">Dibujar recuadro</button><button id="de" disabled>Quitar recuadro</button><button id="wh">Página entera</button><button id="om">Omitir página</button></div><p id="tip">Cada recuadro magenta entra completo como imagen. Tócalo para ajustarlo o quitarlo.</p><div id="pg"></div><h2 id="gt">Gráficos</h2><div id="gal"></div></div></section>
 <style>
-.meta{background:var(--pn)}.meta .in{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:28px}#cov{width:100%;aspect-ratio:2/3;object-fit:cover;background:#fff;border:1px solid var(--ln);display:block;margin-bottom:8px}.meta label.f{display:block;margin-bottom:12px;font-weight:600}.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0}.ck input{width:22px;height:22px;accent-color:var(--mg);flex:none;margin:1px 0}#chs{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}#chs li{display:flex;gap:6px;margin:0 0 6px;padding:3px}#chs button{flex:none;width:44px;padding:0}
-@media(max-width:900px){.meta .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.meta .in>:last-child{grid-column:1/-1}}@media(max-width:430px){.meta .in{grid-template-columns:minmax(0,1fr)}#cov{width:130px}}
+.meta .in{display:grid;gap:44px;justify-items:center}.meta .in>div{width:100%;max-width:460px}#cov{width:min(210px,60%);aspect-ratio:2/3;object-fit:cover;background:var(--paper);border-radius:6px;display:block;margin:0 auto 14px}.meta label.f{display:block;margin-bottom:14px;font-weight:600}.ck{display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 0}.ck input{width:24px;height:24px;accent-color:var(--ink);flex:none;margin:0}#chs{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}#chs li{display:flex;gap:8px;padding:4px}#chs button{flex:none;width:48px;padding:0;font-size:20px}
+@media(min-width:700px){.meta .in{grid-template-columns:1fr 1fr}.meta .in>:last-child{grid-column:1/-1;max-width:620px}}
+@media(min-width:1000px){.meta .in{grid-template-columns:1fr 1fr 1fr;gap:48px}.meta .in>:last-child{grid-column:auto;max-width:460px}}
 </style>
 <section class="band meta"><div class="in"><div><h2>Portada</h2><img id="cov" alt="Portada del libro"><div class="row"><input class="vh" type="file" id="cf" accept="image/*"><label class="b" for="cf">Subir</label><button id="cp">Página 1</button><button id="cg">Crear</button></div></div>
 <div><h2>Datos</h2><label class="f">Título<input type="text" id="ti" autocomplete="off"></label><label class="f">Autor<input type="text" id="au" autocomplete="off"></label><label class="f">Idioma<select id="la"><option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option><option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option></select></label>
 <label class="ck"><input type="checkbox" id="oh" checked>Quitar encabezados y números de página</label></div>
-<div><h2>Capítulos</h2><p style="font-size:14px">Cambia los nombres, o une un capítulo con el anterior usando la ×.</p><ul id="chs"></ul></div></div></section>
-<style>#pv{height:min(70vh,640px);overflow:auto;border:1px solid var(--ln);max-width:720px;margin-inline:auto}.pb{max-width:720px;margin:0 auto 10px;flex-wrap:nowrap}.pb select{flex:1}#th{flex:none}#th button{width:44px;padding:0}.save{background:var(--cy);color:var(--cyi);text-align:center}.save p{margin:14px auto 0}#nt{position:sticky;bottom:0;background:#d4006e;color:#fff;padding:12px 44px 12px 16px;font:16px/1.45 Georgia,serif}#nt button{position:absolute;right:4px;top:4px;background:none;border:0;color:#fff}</style>
-<section class="band"><div class="in"><h2 style="max-width:720px;margin-inline:auto">Vista previa</h2><div class="row pb"><select id="pc" aria-label="Capítulo"></select><div class="row" id="th" style="flex-wrap:nowrap"></div></div><div id="pv" tabindex="0"><div id="ph"></div><div id="nt" hidden><span></span><button aria-label="Cerrar nota">×</button></div></div></div></section>
+<div><h2>Capítulos</h2><p>Cambia los nombres, o une un capítulo con el anterior usando la ×.</p><ul id="chs"></ul></div></div></section>
+<style>#pv{height:min(74vh,700px);overflow:auto;max-width:720px;margin-inline:auto;border-radius:10px;text-align:left}.pb{max-width:720px;margin:0 auto 14px}.pb select{flex:1 1 240px}#th{flex:none}#th button{width:48px;padding:0}.save{padding-bottom:max(64px,env(safe-area-inset-bottom))}.save p{margin:18px auto 0}#nt{position:sticky;bottom:0;background:var(--ink);color:#fff;padding:14px 50px 14px 18px;font:16px/1.45 Georgia,serif}#nt button{position:absolute;right:2px;top:2px;border:0;color:#fff}</style>
+<section class="band"><div class="in"><h2>Vista previa</h2><div class="row pb"><select id="pc" aria-label="Capítulo"></select><div class="row" id="th" style="flex-wrap:nowrap"></div></div><div id="pv" tabindex="0"><div id="ph"></div><div id="nt" hidden><span></span><button aria-label="Cerrar nota">×</button></div></div></div></section>
 <section class="band save"><button class="go" id="dl">Descargar EPUB</button><p id="dm" role="status">En el iPhone queda en Archivos, en la carpeta Descargas. Tócalo ahí para abrirlo con Books.</p></section>
 </main>
 <script src="pdf.min.js"></script><script src="jszip.min.js"></script><script src="conv.js"></script>
@@ -67,7 +75,7 @@ async function open(f) {
     S.doc?.pdf.destroy(); S.urls.forEach(u => URL.revokeObjectURL(u)); Object.assign(S, {urls: new Map, skip: new Set, names: new Map, cut: new Set, sel: null, draw: false, i: 0, file: f.name || 'libro.pdf'});
     S.doc = await Conv.load(f, (i, n) => { prog(i / n); say(`Analizando página ${i + 1} de ${n}`); });
     const d = S.doc, bad = /^(untitled|microsoft word|sin t[ií]tulo|.*\.(docx?|indd|pdf|qxd))/i;
-    $('ti').value = d.title && !bad.test(d.title) ? d.title : S.file.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' '); $('au').value = d.author;
+    $('ti').value = d.title && !bad.test(d.title) ? d.title : S.file.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' '); $('au').value = /^(anonymous|unknown|desconocido|an[oó]nimo|user|admin)$/i.test(d.author.trim()) ? '' : d.author;
     $('la').value = lang(d); S.i = Math.max(0, d.pages.findIndex((p, i) => p.regs.length && !p.scan && !d.covers.has(i)));
     await coverPage(); rebuild(); $('main').hidden = false; await showPage(); gallery();
     const n = d.pages.reduce((a, p, i) => a + (d.covers.has(i) ? 0 : p.regs.length), 0), sc = d.pages.filter((p, i) => !d.covers.has(i) && ( p.noText || p.scan)).length;
@@ -77,7 +85,11 @@ async function open(f) {
   prog(null); $('pdf').disabled = false; $('pdf').value = '';
 }
 $('pdf').onchange = e => open(e.target.files[0]);
-for (const t of ['dragover', 'dragleave', 'drop']) $('top').addEventListener(t, e => { e.preventDefault(); $('top').classList.toggle('drag', t === 'dragover'); if (t === 'drop' && !$('pdf').disabled) open(e.dataTransfer.files[0]); });
+// soltar el PDF: solo cuenta dentro del recuadro; fuera de él se evita que el navegador lo abra
+for (const n of ['dragover', 'drop']) addEventListener(n, e => e.preventDefault());
+{ const z = $('zone'); let k = 0; const off = () => { k = 0; z.classList.remove('drag'); };
+  z.addEventListener('dragenter', () => { k++; if (!$('pdf').disabled) z.classList.add('drag'); }); z.addEventListener('dragleave', () => { if (--k <= 0) off(); });
+  z.addEventListener('drop', e => { off(); const f = e.dataTransfer.files[0]; if (!f || $('pdf').disabled) return; if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) { say('Ese archivo no es un PDF.'); return; } open(f); }); }
 function lang(d) { const t = ' ' + d.pages.slice(0, 60).flatMap(p => p.segs.map(s => s.runs.map(r => r.t).join(''))).join(' ').toLowerCase() + ' ', W = {es: 'el los las una del por con para que', en: 'the and of to that is with for was', pt: 'uma não com para os dos em mais são', fr: 'les des une dans est pour que qui pas', it: 'il che di una per con sono gli della', de: 'der die und das nicht ist ein mit den'}; return Object.entries(W).map(([k, w]) => [k, w.split(' ').reduce((a, x) => a + t.split(` ${x} `).length - 1, 0)]).sort((a, b) => b[1] - a[1])[0][0]; }
 
 // --- resultado ---
