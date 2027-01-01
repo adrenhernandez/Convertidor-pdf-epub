@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff">
-<title>Convertidor PDF - ePub</title>
-<meta name="description" content="Convierte libros PDF a EPUB en tu navegador, con sus gráficos, notas al pie, sangrías, negritas y cursivas.">
+<title>Biblioteca</title>
+<meta name="description" content="Biblioteca personal de libros y notas, con convertidor de PDF a EPUB.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap">
 <style>
 /* Colores del sitio: fondo, texto, azul de títulos y botones, relleno de las cajas */
@@ -18,7 +18,9 @@ select{text-align-last:center}button,.b{font-weight:600;cursor:pointer;display:i
 input[type=text],select{width:100%}:focus-visible,.vh:focus-visible+*{outline:3px solid var(--blue);outline-offset:3px}
 .vh{position:absolute;width:1px;height:1px;opacity:0}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="lib.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Biblioteca">
+</head><body data-tab="lib">
 <style>
 /* Portada: el botón queda siempre en el centro exacto de la pantalla */
 .top{height:100vh;height:100svh;min-height:340px;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);justify-items:center;padding:0 20px}
@@ -60,7 +62,7 @@ h1{align-self:end;font-size:min(14.5vw,19svh,170px);letter-spacing:-.03em;white-
 <div class="data"><label class="f">Título<input type="text" id="ti" autocomplete="off"></label><label class="f">Autor<input type="text" id="au" autocomplete="off"></label><label class="f">Idioma<select id="la"><option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option><option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option></select></label>
 <label class="ck"><input type="checkbox" id="oh" checked>Quitar encabezados y números de página</label></div></div>
 <div class="strips"><button class="strip" id="b-g"><svg class="i" aria-hidden="true"><use href="#i-img"/></svg><span>Gráficos</span><small id="n-g"></small><svg class="i" aria-hidden="true"><use href="#i-go"/></svg></button><button class="strip" id="b-c"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Capítulos</span><small id="n-c"></small><svg class="i" aria-hidden="true"><use href="#i-go"/></svg></button><button class="strip" id="b-p"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Vista previa</span><small id="n-p"></small><svg class="i" aria-hidden="true"><use href="#i-go"/></svg></button></div>
-<p id="warn" hidden></p><button class="go" id="dl">Descargar EPUB</button><p id="dm" role="status">En el iPhone queda en Archivos, en la carpeta Descargas. Tócalo ahí para abrirlo con Books.</p></div>
+<p id="warn" hidden></p><button class="go" id="dl">Descargar EPUB</button><p style="margin-top:14px"><button id="sv" hidden>Guardar EPUB</button> <button id="tolib">Agregar a mi biblioteca</button></p><p id="dm" role="status">En el iPhone queda en Archivos, en la carpeta Descargas. Tócalo ahí para abrirlo con Books.</p></div>
 </main>
 <style>
 /* Vidrio líquido */
@@ -87,7 +89,23 @@ dialog[open]{animation:pop .26s cubic-bezier(.2,1.2,.4,1)}@keyframes pop{from{op
 <dialog class="sheet glass" id="d-g" aria-label="Gráficos"><div class="cap"><svg class="i" aria-hidden="true"><use href="#i-img"/></svg><button class="x add" id="ad" aria-label="Agregar un recuadro"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button><h2 id="gh">Gráficos</h2><button class="x" aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="bd"><p id="sum" hidden></p><div class="row nav"><button id="pv0" aria-label="Página anterior"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><span id="pn"></span><label id="pj" hidden>Página <input type="text" inputmode="numeric" id="pi" autocomplete="off" aria-label="Ir a la página"> <span id="pt"></span></label><button id="nx" aria-label="Página siguiente"><svg class="i" aria-hidden="true"><use href="#i-go"/></svg></button></div><div class="row tools"><button id="de" disabled>Quitar recuadro</button><button id="wh">Página entera</button><button id="om">Omitir página</button></div><p id="tip"></p><div id="pg"></div><h2 id="gt"></h2><div id="gal"></div></div></dialog>
 <dialog class="sheet glass" id="d-c" aria-label="Capítulos"><div class="cap"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><h2>Capítulos</h2><button class="x" aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="bd"><p>Cambia los nombres, o une un capítulo con el anterior usando la ×.</p><ul id="chs"></ul></div></dialog>
 <dialog class="sheet glass" id="d-p" aria-label="Vista previa"><div class="cap"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><h2>Vista previa</h2><button class="x" aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="bd"><div class="seg" id="sg"></div><p id="hs"></p><div class="row" id="th"></div><div id="pv"><div id="ph"></div><div id="nt" hidden><span></span><button aria-label="Cerrar nota">×</button></div></div></div></dialog>
-<script src="pdf.min.js"></script><script src="jszip.min.js"></script><script src="conv.js"></script>
+<!-- Biblioteca -->
+<section id="lib"><h1>Biblioteca</h1><button id="state">Solo en este dispositivo</button>
+<div id="stats" class="stats"></div><button id="newb">Agregar libro</button>
+<div class="note" id="warnlocal" hidden><p>Tus notas solo están en este dispositivo. Conéctalas a GitHub para no perderlas.</p><button id="wl">Conectar GitHub</button></div>
+<div class="segs" role="group" aria-label="Ver por"><button data-s="all">Todos</button><button data-s="year">Año</button><button data-s="cat">Categoría</button><button data-s="rev">Repasar</button></div>
+<div class="filt"><input type="search" id="fq" placeholder="Buscar en libros y notas" aria-label="Buscar en libros y notas"><select id="fs" aria-label="Estado"></select><select id="fc" aria-label="Categoría"></select></div>
+<div id="shelf"></div></section><datalist id="cats"></datalist>
+<dialog class="sheet glass" id="d-b" aria-label="Libro"><div class="cap"><h2>Libro</h2><button class="x" aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="bd" id="bb"></div></dialog>
+<dialog class="sheet glass" id="d-n" aria-label="Agregar libro"><div class="cap"><h2>Agregar libro</h2><button class="x" aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="bd"><input type="search" id="hq" placeholder="Título o autor" aria-label="Título o autor"><p id="hm" role="status" style="margin-top:12px"></p><div id="hits"></div><button id="hman" style="margin-top:14px" disabled>Agregar a mano con este título</button></div></dialog>
+<dialog class="sheet glass" id="d-d" aria-label="Tus datos"><div class="cap"><h2>Tus datos</h2><button class="x" aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="bd"><div class="bk">
+<div id="con"><p id="cinfo"></p><button class="wide" id="cnow">Copiar ahora</button><button class="wide" id="cout">Desconectar este dispositivo</button></div>
+<div id="coff"><p>Cada cambio se copia solo a un repositorio privado tuyo. Se configura una vez en cada dispositivo.</p>
+<ol class="steps"><li><a href="https://github.com/new?name=biblioteca-datos&amp;visibility=private" target="_blank" rel="noopener">Crea el repositorio</a>. Déjalo en <b>Private</b>.</li><li><a href="https://github.com/settings/personal-access-tokens/new?name=Biblioteca&amp;contents=write" target="_blank" rel="noopener">Crea la llave</a>. En Repository access elige <b>Only select repositories</b> y marca solo ese. En Permissions, <b>Contents</b> va en <b>Read and write</b>.</li><li>Copia la llave y pégala aquí.</li></ol>
+<label>Repositorio<input type="text" id="rp" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>Llave<input type="password" id="tk" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="ce" role="status"></p><button class="wide" id="cgo" style="background:var(--blue);color:#fff">Conectar</button></div>
+<h3>Copia en archivo</h3><button class="wide" id="exp">Descargar copia</button><input class="vh" type="file" id="imp" accept=".json,application/json"><label class="b wide" for="imp" style="display:flex">Restaurar copia</label><p id="im" role="status" style="margin-top:12px"></p></div></div></dialog>
+<nav id="tabs" class="glass" role="tablist" aria-label="Secciones"><button role="tab" data-t="lib" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Biblioteca</button><button role="tab" data-t="conv" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-page"/></svg>Convertidor</button></nav>
+<script src="lib.js"></script><script src="pdf.min.js"></script><script src="jszip.min.js"></script><script src="conv.js"></script>
 <script>
 {
 const $ = i => document.getElementById(i), S = {doc: null, res: null, i: 0, sel: null, draw: false, cover: null, skip: new Set, names: new Map, cut: new Set, urls: new Map, seq: 0, file: ''};
@@ -109,7 +127,7 @@ $('b-g').onclick = () => sheet('d-g', async () => { await normal(); gallery(); }
 $('cvb').onclick = $('cve').onclick = () => { const m = $('mn'), b = $('cvb').getBoundingClientRect(); m.showModal(); document.activeElement.blur(); m.style.left = Math.max(12, Math.min(innerWidth - m.offsetWidth - 12, b.left + b.width / 2 - m.offsetWidth / 2)) + 'px'; m.style.top = Math.max(12, Math.min(innerHeight - m.offsetHeight - 12, b.top + b.height / 2 - m.offsetHeight / 2)) + 'px'; };
 
 async function open(f) {
-  if (!f) return; S.res = null; $('resume').hidden = true; $('pdf').disabled = true; prog(0); say('Abriendo el libro…');
+  if (!f) return; S.res = null; $('sv').hidden = true; $('resume').hidden = true; $('pdf').disabled = true; prog(0); say('Abriendo el libro…');
   try {
     if (!window.pdfjsLib || !window.JSZip) throw new Error('lib');
     S.doc?.pdf.destroy(); S.urls.forEach(u => URL.revokeObjectURL(u)); Object.assign(S, {urls: new Map, skip: new Set, names: new Map, cut: new Set, sel: null, draw: false, i: 0, file: f.name || 'libro.pdf'});
@@ -238,12 +256,17 @@ document.fonts?.load?.('800 100px Archivo').catch(() => {});
 if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) $('cvs').hidden = false;
 $('cvs').onchange = () => { const v = $('cvs').value; $('cvs').value = ''; $('cfb').hidden = v !== 'u'; if (v === 'p') coverPage(); if (v === 'c') makeCover(); if (v === 'u') $('cf').click(); };
 
+$('tolib').onclick = async () => { cancelAnimationFrame(live); if (S.own) await makeCover(); await cbusy; Lib.add({title: $('ti').value.trim() || 'Libro', author: $('au').value.trim(), blob: S.cover}); };
+
 // --- descarga ---
 $('dl').onclick = async () => {
-  $('dl').disabled = true; const say2 = t => $('dm').textContent = t;
+  $('dl').disabled = true; $('sv').hidden = true; const say2 = t => $('dm').textContent = t;
   try {
     clearTimeout(tm); cancelAnimationFrame(live); if (S.own) await makeCover(); await cbusy; rebuild(); const title = $('ti').value.trim() || 'Libro';
     const b = await Conv.epub(S.doc, S.res, {title, author: $('au').value.trim(), lang: $('la').value, cover: S.cover}, (i, n) => say2(`Preparando gráfico ${i + 1} de ${n}`)); 
+    // como aplicación en el iPhone: se guarda con el menú Compartir, que necesita un toque propio
+    const file = new File([b], (title.replace(/[^\p{L}\p{N} ._-]+/gu, '').trim().slice(0, 80) || 'Libro') + '.epub', {type: 'application/epub+zip'});
+    if (navigator.standalone && navigator.canShare?.({files: [file]})) { $('sv').hidden = false; $('sv').onclick = () => navigator.share({files: [file]}).catch(() => {}); say2('Listo. Toca Guardar EPUB y elige Books o Archivos.'); return; }
     const a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = (title.replace(/[^\p{L}\p{N} ._-]+/gu, '').trim().slice(0, 80) || 'Libro') + '.epub'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
     say2('Listo. Busca el archivo en tus descargas y ábrelo con Books.');
   } catch (e) { console.error(e); say2('No se guardó el archivo. Si el libro es muy pesado, prueba desde un computador.'); } finally { $('dl').disabled = false; }
